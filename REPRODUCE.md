@@ -125,7 +125,10 @@ LIVE_DIR=live-full/runs/live python stg_infra/cut_report.py --cut 2026-11-11T00 
 python stg_infra/report_numbers.py --cut-json /tmp/cut.json --out /tmp/numbers.tex
 ```
 
-Checked on 2026-11-04 from a fresh clone: every macro matches `fyp-report/generated/numbers.tex` except the
+Checked on 2026-12-02 for the final cut, from fresh clones of both repositories (`event-pred` 937602d): the hash
+chain verifies (1,099 entries), and `cut_report.py` reproduces `results/live/cut_final.json` byte for byte (sha256
+9dc3fa09cc9b...), so all 2,063 macros match `fyp-report/generated/numbers.tex`, the "liquid traded" arm included.
+For the interim cut, checked on 2026-11-04 from a fresh clone: every macro matches `fyp-report/generated/numbers.tex` except the
 descriptive arm "liquid traded" (`liq_traded`). The live system recomputes that arm for every event only when
 `paper_trader.py --run` is run on the copy before the cut (L17). Without that step its main-result one-sided bound
 reads -5.8% against the report's -5.7%. G2, random and every hypothesis test match exactly.
