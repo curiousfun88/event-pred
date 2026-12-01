@@ -157,6 +157,63 @@ def post_name(name: str, out: dict, pat: str, log) -> str:
     return "error"
 
 
+def snapshot_record(label: str, b: dict) -> dict:
+    """The presentation snapshot as a daily record, built by the same code as fwdtest-daily-<date> (live_backup.py),
+    so its name, metrics and output follow the Research Fleet guide; plus where the full files are kept."""
+    import live_backup as lb
+    rec = lb.daily_record(REPO, label)
+    rec["snapshot"] = {"what": "The live test at the final presentation, 17 Nov 2026 14:00 Singapore (06:00 UTC). "
+                               "Descriptive: the verdicts are at the final cut (fills before 11 Nov, settled by 13 Nov).",
+                       "full_files": f"Lumid dataset {dataset_name(label)} (office site), read-only",
+                       "sha256_SHA256SUMS": b["sums_sha"], "ledger_head": b["head"]["H"], "ledger_hash": b["head"]["hash"]}
+    return rec
+
+
+def post_record(rec: dict, pat: str, log) -> str:
+    import requests
+    import live_backup as lb
+    for site in ("home", "office"):
+        try:
+            r = requests.post(FLEET, json=lb.daily_body(rec, site), headers={"Authorization": f"Bearer {pat}"}, timeout=60)
+            if r.status_code in (200, 201, 202):
+                return r.json()["data"]["id"]
+            log(f"fleet {site}: HTTP {r.status_code} {r.text[:120]}")
+        except Exception as e:
+            log(f"fleet {site}: {e!r}"[:200])
+    return "error"
+
+
+def job_status(jid: str, pat: str) -> str:
+    import requests
+    try:
+        r = requests.get(f"{FLEET}/{jid}", headers={"Authorization": f"Bearer {pat}"}, timeout=30)
+        return str((r.json().get("data") or {}).get("status", "")) if r.status_code == 200 else f"http {r.status_code}"
+    except Exception:
+        return "unknown"
+
+
+def post_until_run(post, status, log, max_posts=5, patience_s=300, poll_s=30, clock=time.time, sleep=time.sleep):
+    """Post the snapshot job; if no copy has run within `patience_s` (Lumid's queue can stall for hours) or a copy
+    fails, post another, up to `max_posts` copies. Identical copies are harmless. Returns (succeeded_id or None,
+    every id posted). Stops watching once a copy succeeds or 30 min after the last post."""
+    ids, last_post = [], None
+    while True:
+        if len(ids) < max_posts and (last_post is None or clock() - last_post >= patience_s
+                                     or all(status(i) == "failed" for i in ids)):
+            jid = post()
+            if jid != "error":
+                ids.append(jid)
+                log(f"fleet snapshot job posted ({len(ids)}/{max_posts}): {jid}")
+            last_post = clock()
+        for i in ids:
+            if status(i) == "succeeded":
+                log(f"fleet snapshot job RAN: {i}")
+                return i, ids
+        if len(ids) >= max_posts and clock() - last_post > 1800:
+            return None, ids
+        sleep(poll_s)
+
+
 def self_test() -> bool:
     import tempfile
     ok = True
@@ -197,6 +254,18 @@ def self_test() -> bool:
         dn = dataset_name("20261117T06")
         check("dataset name is lowercase and valid for Lumid", dn == "event-pred-live-snapshot-20261117t06"
               and re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", dn) and dataset_name("X", True).endswith("-rehearsal"))
+        clk = [0.0]
+        st = {"j1": "queued", "j2": "queued", "j3": "succeeded"}
+        posts = iter(["j1", "j2", "j3"])
+        got, ids = post_until_run(lambda: next(posts), lambda i: st[i], lambda m: None, max_posts=5, patience_s=300,
+                                  poll_s=60, clock=lambda: clk[0], sleep=lambda s: clk.__setitem__(0, clk[0] + s))
+        check("re-posts every 5 min while copies sit queued, stops when one runs", got == "j3" and ids == ["j1", "j2", "j3"])
+        st2 = {"k1": "failed", "k2": "succeeded"}
+        posts2 = iter(["k1", "k2"])
+        clk[0] = 0.0
+        got2, ids2 = post_until_run(lambda: next(posts2), lambda i: st2[i], lambda m: None, poll_s=60,
+                                    clock=lambda: clk[0], sleep=lambda s: clk.__setitem__(0, clk[0] + s))
+        check("a failed copy is re-posted at once", got2 == "k2" and ids2 == ["k1", "k2"])
         long = job_name("L", [(f"a{i}", {"net_usd": 1e6, "return_pct": 1.23, "events": 999}) for i in range(80)],
                         "h" * 64, "s" * 64)
         check("an over-long name drops trailing arms but keeps both hashes", len(long) <= NAME_MAX
@@ -230,6 +299,17 @@ def main():
         return
     sbx_pat = (HOME / ".lumid/sbx_pat").read_text().strip()
     pat = (HOME / ".lumid/lumid_pat").read_text().strip()
+    if not a.rehearse:                # the Fleet job first, so its result is on Research Fleet as close to 14:00 as possible
+        rec = snapshot_record(a.label, b)
+        log(f"fleet record fwdtest-daily-{a.label}: G2 {rec['main_result']['table'][0]}")
+        import threading
+        res = {}
+
+        def watch():
+            jid_, ids_ = post_until_run(lambda: post_record(rec, pat, log), lambda i: job_status(i, pat), log)
+            res.update(jid=jid_, ids=ids_)
+        th = threading.Thread(target=watch, daemon=False)
+        th.start()
     dataset = dataset_name(a.label, a.rehearse)
     note = (f"Live test snapshot {a.label} UTC (final presentation). Read-only. Verify with SHA256SUMS; "
             f"its sha256 {b['sums_sha'][:16]}... is in Research Fleet job fwdtest-snapshot-{a.label}.")
@@ -248,16 +328,14 @@ def main():
         log(f"rehearsal dataset deleted: HTTP {r.status_code} {r.text[:120]}")
         log(f"REHEARSAL {'OK' if ok else 'FAILED'}")
         return
-    out = {"label": a.label, "dataset": f"office:/datasets/{dataset}", "ledger_head": b["head"]["H"],
-           "ledger_hash": b["head"]["hash"], "sha256_SHA256SUMS": b["sums_sha"],
-           "results_train23": {c: r for c, r in b["results"]}}
-    for attempt in range(1, a.retries + 1):
-        jid = post_name(b["name"], out, pat, log)
-        log(f"fleet snapshot job: {jid}")
-        if jid != "error":
-            break
-        time.sleep(600)
-    log(f"SNAPSHOT {'DONE' if ok and jid != 'error' else 'INCOMPLETE'}: dataset {dataset}, job {jid}")
+    anchor = post_name(f"fwdtest-anchor-{a.label}-files-{b['sums_sha']}",
+                       {"label": a.label, "dataset": f"office:/datasets/{dataset}", "sha256_SHA256SUMS": b["sums_sha"],
+                        "ledger_head": b["head"]["H"], "ledger_hash": b["head"]["hash"]}, pat, log)
+    log(f"anchor with the SHA256SUMS hash: {anchor}")
+    th.join()
+    jid = res.get("jid")
+    log(f"SNAPSHOT {'DONE' if ok and jid else 'INCOMPLETE'}: dataset {dataset} {'uploaded' if ok else 'NOT complete'}, "
+        f"fleet job {'ran: ' + jid if jid else 'not run yet'} (posted: {res.get('ids')})")
 
 
 if __name__ == "__main__":
