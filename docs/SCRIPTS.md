@@ -184,6 +184,7 @@ Protocols: `docs/planning/maker-simulator-preregistration.md` (A1-A16) and, from
 | `examples/smoke_test_2026_diagnose.py` | Why G earned in 2025 but not 2026 → `logs/v2_forecast/smoke_test_2026_diagnosis.log` |
 | `examples/retrain_g2.py` | A13/A14: train G2 and G2 two-level on W1/W2/W3, validate on Sep 2026 → `logs/v2_forecast/g2_W*_train_validate.log`, `g2_W3_final_selection.log` |
 | `examples/select_g2_window.py` | L9: choose G2's window on the six-month walk-forward → `results/live/l9_window_selection.json` |
+| `examples/a17_purge_table.py` | A17: per-fold purge table, W3 unpurged vs purged and a 5-seed random-row placebo → `results/live/a17_purge_table.json` |
 | `examples/shortcut_vs_simulator.py` | Exploratory: why the fill-level score differs from the simulator (W3, Sep 2026: +2.36% vs +1.41%); splits the gap into extra and missing fills and checks the limits → `logs/v2_forecast/shortcut_vs_simulator_W3_sep2026.log` |
 | `examples/tune_gbm.py` | A15: hyperparameter sensitivity of G2, 14 settings x 5 folds (`build`, `fit`, `summarise`; cluster array) → `runs/tune_gbm/`, `logs/v2_forecast/tune_gbm_a15_summary.log` |
 | `examples/train_baselines.py` | L3/L6: the linear (`lin2`) and neural (`mlp2`) baseline models |
@@ -218,11 +219,11 @@ Protocol: `docs/planning/lumid-forward-test-preregistration.md` (L1-L20).
 | `examples/validate_g2_sel.py` | L4: category selection of the `g2_sel` arm on the validation window |
 | `examples/diagnose_g2_sel_flags.py` | Why the ledger check flagged extra `g2_sel` fills from 25 Oct T15 (diagnostic) |
 | `examples/live_case_study.py` | Case study: the live 25 October weather day → `results/live/case_study_20261025.json`; `--fills`: every G2 and linear fill in its three worst events → `case_study_20261025_fills.json` |
-| `examples/live_day_breakdown.py` | G2 by quoting day, and without its most profitable day → `logs/v2_forecast/live_day_breakdown_interim.log` |
+| `examples/live_day_breakdown.py` | G2 by quoting day, and without its most profitable day → `logs/v2_forecast/live_day_breakdown_final.log` |
 | `examples/live_equity_curve.py` | The live cumulative P&L figure (G2, two-level, linear, random, quote-all) |
-| `examples/live_matched_share.py` | Note 10: G2, two-level and linear at equal shares of the live candidate fills → `results/live/note10_matched_share_interim.json` |
+| `examples/live_matched_share.py` | Note 10: G2, two-level and linear at equal shares of the live candidate fills → `results/live/note10_matched_share_final.json` |
 | `examples/live_tradestore_bug_effect.py` | L2: effect of the trade-store bug on one pre-fix hour |
-| `cut_report.py` | **The cut report**: every pre-registered metric from the ledger → `results/live/cut_interim.json` |
+| `cut_report.py` | **The cut report**: every pre-registered metric from the ledger → `results/live/cut_final.json` (interim: `cut_interim.json`) |
 | `report_numbers.py` | Cut report → LaTeX macros for the report (`generated/numbers.tex` in the report repo) |
 
 **Operations** (plumbing; nothing here changes what is scored):
@@ -251,13 +252,14 @@ Each table's `% source` comment in the report names the same files.
 | `tab:maker-failed` (App. D) | `run_test_724.sh` (A10), `policy_G_validate.py test GS` | `logs/v2_forecast/test_724/maker.log`, `policy_GS_TEST.log`, `policy_GS_minus_G_test.log` |
 | `tab:retrain-windows`, `tab:retrain-validation`, `tab:case-regime` | `smoke_test_2026.py`, `retrain_g2.py` | `logs/v2_forecast/smoke_test_2026-09.log`, `g2_W*_train_validate.log`, `g2_W3_final_selection.log` |
 | `tab:retrain-wf` | `select_g2_window.py`, `offline_baselines.py` | `results/live/l9_window_selection.json`, `offline_baselines.json` |
+| `tab:a17-purge` (App. A) | `a17_purge_table.py` | `results/live/a17_purge_table.json`, `logs/v2_forecast/a17_purge_table.log` |
 | `tab:retrain-matched` | `offline_baselines.py` | `results/live/offline_baselines.json` (`volume_curves_full`) |
 | `tab:retrain-risk` | `wf_risk_2026.py` | `results/live/wf_risk_2026.json` |
 | `tab:g2-sensitivity`, `tab:retrain-sensitivity` | `tune_gbm.py`, `offline_baselines.py` | `logs/v2_forecast/tune_gbm_a15_summary.log`, `results/live/mlp_sensitivity.json`, `lin_sensitivity.json` |
 | `tab:ablation` | as the rows' tables, plus `ablate_g2.py` | `results/maker/ablation_g2_2026.json` |
 | `tab:threshold` | `ablate_g2.py` | `results/maker/ablation_g2_2026.json` (`threshold`) |
 | `tab:case-2025` | `case_study_2025.py` | `results/maker/case_study_2025.json` |
-| `tab:live-main`, `tab:live-fills`, App. C tables | `cut_report.py`, `report_numbers.py` | `results/live/cut_interim.json` |
+| `tab:live-main`, `tab:live-fills`, App. C tables | `cut_report.py`, `report_numbers.py` | `results/live/cut_final.json` |
 | `tab:live-case` | `live_case_study.py` | `results/live/case_study_20261025.json` |
 | `tab:universe` (App. H) | `smoke_test_2026.py` (series kept); leg counts by hand | `logs/v2_forecast/smoke_test_2026-09.log`, `universe_leg_counts_2026-09.log` |
 

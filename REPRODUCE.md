@@ -35,7 +35,7 @@ bash scripts/run_self_tests.sh            # every script with a --self-test; pri
 ```
 
 Scripts written after the project adopted the convention carry a `--self-test` that checks planted cases with known
-answers before touching real data (72 scripts, about 2-3 minutes in all). Older exploratory scripts from the detection phase do not.
+answers before touching real data (74 scripts, about 2-3 minutes in all). Older exploratory scripts from the detection phase do not.
 
 ## Level 3: data
 
@@ -108,8 +108,9 @@ Kalshi's trade tape and the ledger). Its record is in the public backup reposito
 git clone --depth 1 --filter=blob:none --sparse https://github.com/curiousfun88/event-pred-live.git live
 git -C live sparse-checkout set runs/live/paper/ledger/entries
 python stg_infra/verify_ledger_chain.py live/runs/live/paper/ledger/entries      # hash chain
-python stg_infra/cut_report.py --cut 2026-10-28T00 --settle-by 2026-10-30T00 --out results/live/cut_interim.json
-python stg_infra/report_numbers.py --cut-json results/live/cut_interim.json --out ../fyp-report/generated/numbers.tex
+python stg_infra/cut_report.py --cut 2026-11-11T00 --settle-by 2026-11-13T00 --out results/live/cut_final.json
+python stg_infra/report_numbers.py --cut-json results/live/cut_final.json --out ../fyp-report/generated/numbers.tex
+# the interim cut, superseded in the report: --cut 2026-10-28T00 --settle-by 2026-10-30T00 (results/live/cut_interim.json)
 ```
 
 `cut_report.py` needs a full copy of `runs/live` (ledger, settlement cache, logged scores); see its docstring. The
@@ -120,7 +121,7 @@ recompute the cut from it:
 git clone --depth 1 https://github.com/curiousfun88/event-pred-live.git live-full      # about 300 MB
 python -c "import sys, pickle; sys.path.insert(0, 'stg_infra'); import live_backup as lb; from pathlib import Path; \
 p = Path('live-full/runs/live/paper'); (p / 'markets.pkl').write_bytes(pickle.dumps(lb.import_markets(p / 'markets.jsonl')))"
-LIVE_DIR=live-full/runs/live python stg_infra/cut_report.py --cut 2026-10-28T00 --settle-by 2026-10-30T00 --out /tmp/cut.json
+LIVE_DIR=live-full/runs/live python stg_infra/cut_report.py --cut 2026-11-11T00 --settle-by 2026-11-13T00 --out /tmp/cut.json
 python stg_infra/report_numbers.py --cut-json /tmp/cut.json --out /tmp/numbers.tex
 ```
 
@@ -163,13 +164,14 @@ Each table in the report also carries a `% source:` comment naming these files.
 | Ch 5 | `tab:ablation`, `tab:ablation-inputs`, `tab:threshold` | `ablate_g2.py` (rows also from the tables above) | `results/maker/ablation_g2_2026.json` |
 | Ch 5 | `tab:g2-sensitivity`, `tab:retrain-sensitivity` | `tune_gbm.py`, `offline_baselines.py` | `logs/v2_forecast/tune_gbm_a15_summary.log`, `results/live/mlp_sensitivity.json`, `lin_sensitivity.json` |
 | Ch 6 | `tab:live-arms`, `tab:live-windows` | -- | `docs/planning/lumid-forward-test-preregistration.md` |
-| Ch 6 | `tab:live-main`, `tab:live-tests`, `tab:live-fills` | `cut_report.py`, `report_numbers.py` | `results/live/cut_interim.json` (written at the interim cut) |
-| App. C | `tab:arms-fills`, `tab:weather-split`, `tab:live-risk` | `cut_report.py`, `report_numbers.py` | `results/live/cut_interim.json` |
+| Ch 6 | `tab:live-main`, `tab:live-tests`, `tab:live-fills` | `cut_report.py`, `report_numbers.py` | `results/live/cut_final.json` (written at the final cut) |
+| App. C | `tab:arms-fills`, `tab:weather-split`, `tab:live-risk` | `cut_report.py`, `report_numbers.py` | `results/live/cut_final.json` |
 | Ch 6 | `tab:live-case` | `live_case_study.py` | `results/live/case_study_20261025.json` |
 | App. C | `tab:live-case-legs` | `live_case_study.py --fills` (public ledger clone) | `results/live/case_study_20261025_fills.json`, `logs/v2_forecast/live_case_study_fills.log` |
-| Ch 6 | `fig:live-equity`; day-cluster paragraph | `live_equity_curve.py`, `live_day_breakdown.py` | `logs/v2_forecast/live_equity_curve_interim.log`, `logs/v2_forecast/live_day_breakdown_interim.log` |
-| Ch 6, App. C | G2 against the linear policy (note 10), `tab:live-matched` | `live_matched_share.py` | `results/live/note10_matched_share_interim.json` |
+| Ch 6 | `fig:live-equity`; day-cluster paragraph | `live_equity_curve.py`, `live_day_breakdown.py` | `logs/v2_forecast/live_equity_curve_final.log`, `logs/v2_forecast/live_day_breakdown_final.log` |
+| Ch 6, App. C | G2 against the linear policy (note 10), `tab:live-matched` | `live_matched_share.py` | `results/live/note10_matched_share_final.json` |
 | App. A | `tab:amendments`, `tab:notes` | -- | the three pre-registrations in `docs/planning/` |
+| App. A | `tab:a17-purge` | `a17_purge_table.py` | `results/live/a17_purge_table.json`, `logs/v2_forecast/a17_purge_table.log` |
 | App. B | `fig:architecture`, `tab:incidents`, `tab:missing-hours` | live system code | `docs/planning/lumid-forward-test-preregistration.md` (L12-L20) |
 | App. C | `tab:weather-rule` | `retrain_g2.py`, L11 split | `results/live/l11_weather_split.json` |
 | App. E | `tab:universe` | `smoke_test_2026.py` | `logs/v2_forecast/smoke_test_2026-09.log`, `universe_leg_counts_2026-09.log` |

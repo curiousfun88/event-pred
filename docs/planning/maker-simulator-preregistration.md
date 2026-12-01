@@ -697,3 +697,12 @@ rows reshuffles the random validation holdout and moves fold returns by noise.
 folds: weather +1.30% (4 of 6 months positive), non-weather +4.15% (6 of 6), so weather is re-included, as on
 15 October. Saved as `results/live/l11_weather_split_purged.json` (log `l11_weather_split_purged.log`). The 15 October
 record, `results/live/l11_weather_split.json`, is unchanged. The report's Table C.2 shows the purged run.
+
+**A17 placebo rerun (2026-12-02, after the report).** The 2 November placebo's fits were not saved, so
+`stg_infra/examples/a17_purge_table.py` reran it with saved output (`results/live/a17_purge_table.json`, log
+`a17_purge_table.log`): the same design (G2-W3, folds 2026-04..08, the purge's row count drawn at random from the month
+before, seeds 0-4) with new random draws. It reproduces the unpurged and purged W3 returns exactly (Apr-Aug mean +2.71%
+-> +2.11%). Placebo changes: -2.11 to +1.21 points (mean -0.22), every fit positive. Purging: -0.03 to -1.39 (mean -0.60),
+every month lower, inside that month's placebo range in four months and 0.14 points beyond it in August (-1.39 against
+-1.25). Every purge change is smaller than the largest placebo change, so the conclusion above stands. The report's
+Table A.3 shows this run.
