@@ -1,0 +1,44 @@
+{"fold": "2026-04", "variant": "unpurged", "ret": 1.951, "kept": 9912}
+{"fold": "2026-04", "variant": "purged", "ret": 1.925, "kept": 9400}
+{"fold": "2026-04", "variant": "placebo_0", "ret": 2.83, "kept": 9403}
+{"fold": "2026-04", "variant": "placebo_1", "ret": 2.609, "kept": 8961}
+{"fold": "2026-04", "variant": "placebo_2", "ret": 1.851, "kept": 9437}
+{"fold": "2026-04", "variant": "placebo_3", "ret": 1.614, "kept": 9375}
+{"fold": "2026-04", "variant": "placebo_4", "ret": 3.04, "kept": 9966}
+{"fold": "2026-05", "variant": "unpurged", "ret": 2.299, "kept": 9299}
+{"fold": "2026-05", "variant": "purged", "ret": 1.931, "kept": 9276}
+{"fold": "2026-05", "variant": "placebo_0", "ret": 3.133, "kept": 9505}
+{"fold": "2026-05", "variant": "placebo_1", "ret": 3.505, "kept": 9186}
+{"fold": "2026-05", "variant": "placebo_2", "ret": 1.748, "kept": 8964}
+{"fold": "2026-05", "variant": "placebo_3", "ret": 2.485, "kept": 9341}
+{"fold": "2026-05", "variant": "placebo_4", "ret": 2.655, "kept": 9471}
+{"fold": "2026-06", "variant": "unpurged", "ret": 3.262, "kept": 8402}
+{"fold": "2026-06", "variant": "purged", "ret": 3.087, "kept": 8327}
+{"fold": "2026-06", "variant": "placebo_0", "ret": 2.733, "kept": 8402}
+{"fold": "2026-06", "variant": "placebo_1", "ret": 3.01, "kept": 8405}
+{"fold": "2026-06", "variant": "placebo_2", "ret": 3.101, "kept": 8693}
+{"fold": "2026-06", "variant": "placebo_3", "ret": 2.819, "kept": 8206}
+{"fold": "2026-06", "variant": "placebo_4", "ret": 3.315, "kept": 7939}
+{"fold": "2026-07", "variant": "unpurged", "ret": 3.458, "kept": 6182}
+{"fold": "2026-07", "variant": "purged", "ret": 2.427, "kept": 7025}
+{"fold": "2026-07", "variant": "placebo_0", "ret": 2.906, "kept": 6619}
+{"fold": "2026-07", "variant": "placebo_1", "ret": 3.155, "kept": 6558}
+{"fold": "2026-07", "variant": "placebo_2", "ret": 3.184, "kept": 6764}
+{"fold": "2026-07", "variant": "placebo_3", "ret": 1.351, "kept": 6443}
+{"fold": "2026-07", "variant": "placebo_4", "ret": 2.456, "kept": 6699}
+{"fold": "2026-08", "variant": "unpurged", "ret": 2.589, "kept": 5337}
+{"fold": "2026-08", "variant": "purged", "ret": 1.201, "kept": 5455}
+{"fold": "2026-08", "variant": "placebo_0", "ret": 2.339, "kept": 5646}
+{"fold": "2026-08", "variant": "placebo_1", "ret": 2.046, "kept": 5676}
+{"fold": "2026-08", "variant": "placebo_2", "ret": 1.572, "kept": 5808}
+{"fold": "2026-08", "variant": "placebo_3", "ret": 1.344, "kept": 5984}
+{"fold": "2026-08", "variant": "placebo_4", "ret": 1.467, "kept": 5594}
+
+  fold     shared  rows%  removed  unpurged  purged  change   placebo change (5 seeds)
+  2026-04     54   4.67      530     +1.95   +1.92   -0.03   -0.34 to +1.09 (mean +0.44)
+  2026-05     35   4.47      641     +2.30   +1.93   -0.37   -0.55 to +1.21 (mean +0.41)
+  2026-06     16   4.31      313     +3.26   +3.09   -0.17   -0.53 to +0.05 (mean -0.27)
+  2026-07     15   3.75      411     +3.46   +2.43   -1.03   -2.11 to -0.27 (mean -0.85)
+  2026-08     13   2.48      231     +2.59   +1.20   -1.39   -1.25 to -0.25 (mean -0.84)
+  mean unpurged +2.71  purged +2.11  placebo change -2.11 to +1.21 (mean -0.22); placebo positive every month: True
+wrote /home/fyp/event-pred/results/live/a17_purge_table.json
