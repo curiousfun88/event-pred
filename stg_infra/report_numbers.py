@@ -124,6 +124,16 @@ def macros(rep: dict, source: str) -> dict:
         out[f"Main{S}GTwoDayOneSided"] = pct((g.get("ci_day_clusters") or {}).get("lo_one_sided"))
         for f, v in diff_fields(main.get("g2_minus_rnd2")).items():
             out[f"Main{S}GTwoMinusRandom{f}"] = v
+        # the hypothesis-test table at two decimals (TwoDp), so close event- and day-cluster figures stay distinct
+        ci, cd = g.get("ci") or {}, g.get("ci_day_clusters") or {}
+        for f, v in {"Return": g.get("return_pct"), "CILo": ci.get("lo95"), "CIHi": ci.get("hi95"),
+                     "OneSided": ci.get("lo_one_sided"), "DayCILo": cd.get("lo95"), "DayCIHi": cd.get("hi95"),
+                     "DayOneSided": cd.get("lo_one_sided")}.items():
+            out[f"Main{S}GTwo{f}TwoDp"] = pct(v, 2)
+        e, y = (main.get("g2_minus_rnd2") or {}).get("event") or {}, (main.get("g2_minus_rnd2") or {}).get("day") or {}
+        for f, v in {"": e.get("diff"), "Lo": e.get("lo95"), "Hi": e.get("hi95"), "OneSided": e.get("lo_one_sided"),
+                     "DayLo": y.get("lo95"), "DayHi": y.get("hi95"), "DayOneSided": y.get("lo_one_sided")}.items():
+            out[f"Main{S}GTwoMinusRandom{f}TwoDp"] = pts(v, 2)
         for prefix, P in ((FULL_PREFIX, "Full"), (SAME_PREFIX, "FullSame")):
             u = next((v for k, v in H.items() if k.startswith(prefix)), None)
             if u is None:
@@ -224,6 +234,9 @@ def self_test() -> bool:
     check("verdicts: G2 one-sided bounds and G2 minus random (return points)",
           (ms["MainGTwoOneSided"], ms["MainGTwoMinusRandom"], ms["MainGTwoMinusRandomOneSided"], ms["MainGTwoMinusRandomDayLo"])
           == ("\\(-\\)4.6\\%", "+14.5", "+4.9", "\\(-\\)2.0"))
+    check("hypothesis table at two decimals: event and day figures that round alike at one decimal stay distinct",
+          (ms["MainGTwoOneSidedTwoDp"], ms["MainGTwoDayOneSidedTwoDp"], ms["MainGTwoMinusRandomTwoDp"],
+           ms["MainGTwoMinusRandomDayLoTwoDp"]) == ("\\(-\\)4.59\\%", "\\(-\\)7.90\\%", "+14.47", "\\(-\\)2.00"))
     check("committed capital, whole dollars; absent -> n/a", (ms["MainGTwoCapital"], ms["MainNeuralCapital"]) == ("\\$1,084", "n/a"))
     check("every arm gets its one-sided bounds (descriptive outside G2); absent -> n/a",
           (ms["MainRandomOneSided"], ms["MainNeuralOneSided"]) == ("n/a", "n/a") and ms["MainGTwoDayOneSided"] == "\\(-\\)7.9\\%")
